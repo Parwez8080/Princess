@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Princess | The Royal Gala</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Cinzel:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --royal-pink: #ff85a2;
+            --deep-navy: #0f0c29;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--deep-navy);
+            background: linear-gradient(to bottom, #24243e, #302b63, #0f0c29);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- Welcome Overlay --- */
+        #overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--deep-navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: 1s ease-in-out;
+        }
+
+        /* --- Starfield & Petals --- */
+        #starfield { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .petal { position: fixed; pointer-events: none; z-index: 1; animation: fall linear forwards; }
+        
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- Layout --- */
+        .royal-container { max-width: 1100px; margin: 0 auto; position: relative; z-index: 10; }
+        section { padding: 100px 20px; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+
+        /* --- 3D Hero Card --- */
+        .hero-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(25px);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 50px;
+            padding: 80px 40px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 133, 162, 0.2);
+            animation: floatHero 6s infinite ease-in-out;
+        }
+
+        .title-3d {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(3rem, 12vw, 7rem);
+            background: linear-gradient(to bottom, #fff 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.6));
+            margin-bottom: 10px;
+        }
+
+        /* --- Memory Orbs --- */
+        .orb-grid { display: flex; justify-content: center; gap: 30px; margin-top: 50px; flex-wrap: wrap; }
+        .orb {
+            width: 120px; height: 120px;
+            background: radial-gradient(circle at 30% 30%, #ffffff, var(--royal-pink));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; cursor: pointer; transition: 0.5s;
+            box-shadow: 0 0 20px var(--royal-pink);
+        }
+        .orb:hover { transform: scale(1.3) rotate(15deg); box-shadow: 0 0 40px var(--gold); }
+
+        /* --- The Scroll --- */
+        .scroll-container {
+            background: #fff; color: #333; padding: 60px 40px; border-radius: 10px;
+            box-shadow: 15px 15px 0 var(--gold); max-width: 700px;
+            transform: rotate(-1deg); position: relative;
+        }
+        .message-text { font-family: 'Dancing Script', cursive; font-size: 1.4rem; line-height: 1.8; white-space: pre-line; }
+
+        /* --- Buttons --- */
+        .btn-royal {
+            background: linear-gradient(45deg, var(--gold), #f1c40f);
+            color: white; border: none; padding: 18px 45px; border-radius: 50px;
+            font-weight: bold; font-family: 'Cinzel'; cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3); transition: 0.3s;
+        }
+        .btn-royal:hover { transform: scale(1.1); box-shadow: 0 15px 30px var(--gold); }
+
+        @keyframes floatHero { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-30px); } }
+
+        /* --- Music Control --- */
+        .music-toggle {
+            position: fixed; bottom: 20px; right: 20px; background: rgba(0,0,0,0.5);
+            padding: 10px; border-radius: 50%; cursor: pointer; z-index: 10001;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <div style="text-align: center;">
+            <h2 style="font-family: 'Cinzel'; margin-bottom: 20px; letter-spacing: 5px;">A Royal Invitation</h2>
+            <button class="btn-royal" onclick="startGala()">Enter the Celebration</button>
+        </div>
+    </div>
+
+    <audio id="bdayMusic" loop>
+        <source src="Crown the Day, Princess(1).mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="starfield"></canvas>
+
+    <div class="royal-container">
+        <section>
+            <div class="hero-card">
+                <h1 class="title-3d">Princess</h1>
+                <p style="letter-spacing: 8px; color: var(--gold); font-size: 0.8rem;">Rutu The Cutest Princess</p>
+                
+                <div class="orb-grid">
+                    <div class="orb" onclick="showMemory('Best Friend', 'Life is an awful, ugly place to not have a best Friend 💖')">🌸</div>
+                    <div class="orb" onclick="showMemory('The Bond', 'Distance or time never changes us. 💎')">🎀</div>
+                    <div class="orb" onclick="showMemory('The Queen', 'Your heart is made of pure gold. 👑')">✨</div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="scroll-container">
+                <div class="message-text">
+                    Happy Birthday Princesss ❣️💖❤️
+
+                    Today, as we celebrate you, I’m filled with gratitude for having such an incredible best friend in my life! 🎉💕
+
+                    On this special day, I want to shower you with wishes for boundless happiness and joy. 
+                    May your birthday be as vibrant, sparkling, and wonderful as you are! 🌟💗
+
+                    You truly deserve every bit of joy, love, and festivity that comes your way. 
+                    From our endless chats to our unforgettable escapades, every moment we share is a treasure. 🤩💗
+
+                    I’m so honored to call you my friend, and I cherish the memories we've made together.
+
+                    Here's to another year filled with laughter, adventures, and creating more beautiful moments that we will hold close to our hearts forever! 🎂💗
+
+                    You mean the world to me, and I sincerely hope your birthday is as beautiful and heartwarming as your kind, loving nature. 😁❤️
+
+                    Happy Birthday, dear Princesss!
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div style="text-align: center;">
+                <h2 style="font-family: 'Cinzel'; margin-bottom: 40px; color: var(--gold);">The Final Blessing</h2>
+                <div style="font-size: 100px; cursor: pointer;" onclick="finalBlast(this)">🎁</div>
+                <p style="margin-top: 20px; opacity: 0.7;">(Tap to receive your blessing)</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bdayMusic');
+
+        function startGala() {
+            document.getElementById('overlay').style.opacity = '0';
+            setTimeout(() => { document.getElementById('overlay').style.display = 'none'; }, 1000);
+            audio.play();
+            // Initial blast
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            spawnPetals();
+        }
+
+        // --- Starfield Logic ---
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function initStars() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            stars = [];
+            for(let i=0; i<150; i++) stars.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, s: Math.random()*2 });
+        }
+        function drawStars() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.fillStyle = "white";
+            stars.forEach(s => {
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI*2); ctx.fill();
+                s.y += 0.2; if(s.y > canvas.height) s.y = 0;
+            });
+            requestAnimationFrame(drawStars);
+        }
+
+        // --- Falling Petals ---
+        function spawnPetals() {
+            setInterval(() => {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                petal.innerHTML = '🌸';
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                petal.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                document.body.appendChild(petal);
+                setTimeout(() => petal.remove(), 10000);
+            }, 500);
+        }
+
+        function showMemory(t, m) {
+            confetti({ particleCount: 40, colors: ['#ff85a2', '#d4af37'] });
+            alert(t + ": " + m);
+        }
+
+        function finalBlast(el) {
+            el.innerHTML = 'You Are The Real Princess In My Life ';
+            confetti({ particleCount: 300, spread: 100, origin: { y: 0.7 } });
+        }
+
+        initStars(); drawStars();
+        window.addEventListener('resize', initStars);
+    </script>
+</body>
+</html>
